@@ -1,0 +1,301 @@
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Bir Baba Mühendis teknik makaleler ve elektrik mühendisliği içerikleri.">
+<title>Teknik Makaleler | Bir Baba Mühendis</title>
+
+<style>
+:root {
+  --navy: #142b45;
+  --navy2: #203f5e;
+  --orange: #f58220;
+  --light: #f4f6f9;
+  --text: #263445;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: Arial, sans-serif;
+  color: var(--text);
+  background: white;
+  line-height: 1.6;
+}
+
+a { text-decoration: none; }
+
+header {
+  background: white;
+  border-bottom: 1px solid #e5e9ef;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.nav-container {
+  max-width: 1200px;
+  margin: auto;
+  padding: 12px 22px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  color: var(--navy);
+  font-weight: bold;
+  font-size: 19px;
+  white-space: nowrap;
+}
+
+.brand img {
+  width: 52px;
+  height: 52px;
+  object-fit: contain;
+}
+
+.brand small {
+  display: block;
+  font-size: 10px;
+  color: #64748b;
+  font-weight: normal;
+}
+
+nav {
+  display: flex;
+  align-items: center;
+  gap: 19px;
+  flex-wrap: wrap;
+}
+
+nav a {
+  color: var(--navy);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+nav a:hover { color: var(--orange); }
+
+.coming-soon {
+  min-height: 470px;
+  background: linear-gradient(120deg, #142b45, #294d6c);
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 65px 22px;
+}
+
+.coming-content {
+  max-width: 780px;
+}
+
+.coming-icon {
+  font-size: 55px;
+  margin-bottom: 20px;
+}
+
+.coming-soon h1 {
+  font-size: clamp(30px, 5vw, 44px);
+  line-height: 1.2;
+  margin-bottom: 20px;
+}
+
+.coming-soon h1 span {
+  color: #ff9a3c;
+}
+
+.coming-soon p {
+  color: #e0e8f0;
+  font-size: 17px;
+  margin-bottom: 28px;
+}
+
+.main-button {
+  display: inline-block;
+  background: var(--orange);
+  color: white;
+  padding: 13px 22px;
+  border-radius: 7px;
+  font-weight: bold;
+}
+
+.main-button:hover { background: #df6c10; }
+
+.info-section {
+  max-width: 1100px;
+  margin: auto;
+  padding: 55px 22px;
+  text-align: center;
+}
+
+.info-section h2 {
+  color: var(--navy);
+  font-size: 25px;
+  margin-bottom: 12px;
+}
+
+.info-section p {
+  color: #64748b;
+  max-width: 750px;
+  margin: auto;
+}
+
+footer {
+  background: var(--navy);
+  color: white;
+  padding: 40px 22px 20px;
+}
+
+.footer-inner {
+  max-width: 1150px;
+  margin: auto;
+  display: flex;
+  justify-content: space-between;
+  gap: 30px;
+  flex-wrap: wrap;
+}
+
+footer h3 { margin-bottom: 10px; }
+
+footer p {
+  color: #d1dce7;
+  font-size: 14px;
+}
+
+.footer-links {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.footer-links a {
+  color: white;
+  font-size: 14px;
+}
+
+.footer-links a:hover { color: #ff9a3c; }
+
+.copyright {
+  max-width: 1150px;
+  margin: 30px auto 0;
+  padding-top: 18px;
+  border-top: 1px solid #40566e;
+  color: #cbd5e1;
+  font-size: 12px;
+  text-align: center;
+}
+
+@media (max-width: 850px) {
+  .nav-container {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  nav { gap: 12px 17px; }
+  nav a { font-size: 12px; }
+
+  .coming-soon { min-height: 400px; }
+}
+
+@media (max-width: 480px) {
+  .brand { font-size: 17px; }
+
+  .brand img {
+    width: 45px;
+    height: 45px;
+  }
+
+  nav { gap: 10px 14px; }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="nav-container">
+    <a href="index.html" class="brand">
+      <img src="1790286657779.png" alt="Bir Baba Mühendis Logo">
+      <span>
+        BİR BABA MÜHENDİS
+        <small>ELEKTRİK • OTOMASYON • MÜHENDİSLİK</small>
+      </span>
+    </a>
+
+    <nav>
+      <a href="index.html">Ana Sayfa</a>
+      <a href="hesaplama-araclari.html">Hesaplama Araçları</a>
+      <a href="makaleler.html">Teknik Makaleler</a>
+      <a href="otomasyon.html">Otomasyon</a>
+      <a href="egitim.html">Eğitim</a>
+      <a href="faydali-linkler.html">Faydalı Linkler</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="coming-soon">
+    <div class="coming-content">
+      <div class="coming-icon">📚</div>
+      <h1>Teknik Makaleler <span>Çok Yakında!</span></h1>
+      <p>
+        Elektrik mühendisliği, elektrik tesisleri, yürürlükteki
+        standartlar, yönetmelikler ve teknik uygulamalar hakkında
+        bilgilendirici makaleler çok yakında sizlerle olacak.
+      </p>
+      <a href="index.html" class="main-button">Ana Sayfaya Dön →</a>
+    </div>
+  </section>
+
+  <section class="info-section">
+    <h2>Bilgiye Dayalı, Uygulamaya Yönelik İçerikler</h2>
+    <p>
+      Amacımız teknik bilgileri anlaşılır, güvenilir ve
+      uygulamaya dönük bir şekilde paylaşmaktır.
+      Yeni içeriklerimiz için bizi takipte kalın.
+    </p>
+  </section>
+</main>
+
+<footer>
+  <div class="footer-inner">
+    <div>
+      <h3>BİR BABA MÜHENDİS</h3>
+      <p>Elektrik • Otomasyon • Mühendislik</p>
+      <p>Doğru bilgi, güvenilir hesaplama.</p>
+    </div>
+
+    <div class="footer-links">
+      <h3>Bize Ulaşın</h3>
+      <a href="https://www.instagram.com/birbaba.muhendis/" target="_blank" rel="noopener">📷 Instagram</a>
+      <a href="https://www.shopier.com/BirBabaMuhendis" target="_blank" rel="noopener">🛒 Shopier Mağazamız</a>
+    </div>
+
+    <div class="footer-links">
+      <h3>Hızlı Erişim</h3>
+      <a href="index.html">Ana Sayfa</a>
+      <a href="hesaplama-araclari.html">Hesaplama Araçları</a>
+      <a href="faydali-linkler.html">Faydalı Linkler</a>
+    </div>
+  </div>
+
+  <div class="copyright">
+    © 2026 Bir Baba Mühendis. Tüm hakları saklıdır.
+  </div>
+</footer>
+
+</body>
+</html>
