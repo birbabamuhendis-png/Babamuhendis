@@ -2059,16 +2059,16 @@
         </div>
       ` : "";
 
-      const exportStripHtml = res.isSuccess ? `
-        <div class="card no-print" style="padding:12px;">
-          <div class="row">
-            <button class="btn btn-primary btn-sm" onclick="saveCurrentRecord(false)">💾 Kaydet</button>
-            <button class="btn btn-sm" onclick="saveCurrentRecord(true)">⚖️ Karşılaştır</button>
-            <button class="btn btn-sm" onclick="exportCsv(lastCalculation)">📊 Excel (CSV)</button>
-            <button class="btn btn-sm" onclick="window.print()">🖨️ Yazdır / PDF</button>
-          </div>
-        </div>
-      ` : "";
+      
+const exportStripHtml = res.isSuccess ? `
+  <div class="card no-print" style="padding:12px;">
+    <div class="row">
+      <button class="btn btn-primary btn-sm" onclick="saveCurrentRecord(false)">💾 Kaydet</button>
+      <button class="btn btn-sm" onclick="saveCurrentRecord(true)">⚖️ Karşılaştır</button>
+    </div>
+  </div>
+` : "";
+
 
       let phaseCardHtml = "";
       if (res.phaseResult) {
