@@ -1,0 +1,214 @@
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Faydalı Linkler | Bir Baba Mühendis</title>
+<style>
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #f1f5f9;
+  color: #142b45;
+}
+
+header {
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  background: #fff;
+  padding: 10px 4%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  box-shadow: 0 2px 8px rgba(0,0,0,.08);
+}
+
+.logo img {
+  width: 125px;
+  display: block;
+}
+
+nav {
+  display: flex;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+nav a {
+  text-decoration: none;
+  color: #142b45;
+  font-size: 14px;
+  font-weight: bold;
+}
+
+nav a:hover { color: #f58220; }
+
+.hero {
+  background: #142b45;
+  color: white;
+  text-align: center;
+  padding: 55px 20px;
+}
+
+.hero h1 {
+  margin: 0 0 12px;
+  font-size: 32px;
+}
+
+.hero p {
+  margin: 0;
+  color: #dbeafe;
+}
+
+.container {
+  max-width: 1100px;
+  margin: 40px auto;
+  padding: 0 20px;
+}
+
+.section-title {
+  margin-bottom: 25px;
+}
+
+.links-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 22px;
+}
+
+.link-card {
+  background: white;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  padding: 25px;
+  box-shadow: 0 5px 15px rgba(20,43,69,.05);
+  display: flex;
+  flex-direction: column;
+}
+
+.link-card h2 {
+  font-size: 20px;
+  margin: 0 0 12px;
+}
+
+.link-card p {
+  color: #64748b;
+  line-height: 1.6;
+  font-size: 14px;
+  flex: 1;
+}
+
+.link-button {
+  display: inline-block;
+  background: #f58220;
+  color: white;
+  text-decoration: none;
+  text-align: center;
+  padding: 12px 16px;
+  border-radius: 8px;
+  font-weight: bold;
+  margin-top: 12px;
+}
+
+.link-button:hover { background: #d96d10; }
+
+footer {
+  background: #142b45;
+  color: white;
+  text-align: center;
+  padding: 25px 15px;
+  margin-top: 50px;
+}
+
+footer a {
+  color: #f58220;
+  text-decoration: none;
+  margin: 0 10px;
+}
+
+@media(max-width:700px) {
+  header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .logo img { width: 95px; }
+
+  nav {
+    width: 100%;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    gap: 17px;
+    padding-bottom: 5px;
+  }
+
+  nav a { white-space: nowrap; font-size: 13px; }
+
+  .hero { padding: 40px 15px; }
+  .hero h1 { font-size: 25px; }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <a href="index.html" class="logo">
+    <img src="1790286657779.png" alt="Bir Baba Mühendis">
+  </a>
+
+  <nav>
+    <a href="index.html">Ana Sayfa</a>
+    <a href="hesaplama-araclari.html">Hesaplama Araçları</a>
+    <a href="makaleler.html">Teknik Makaleler</a>
+    <a href="otomasyon.html">Otomasyon</a>
+    <a href="egitim.html">Eğitim</a>
+    <a href="faydali-linkler.html">Faydalı Linkler</a>
+  </nav>
+</header>
+
+<section class="hero">
+  <h1>Faydalı Linkler</h1>
+  <p>Elektrik mühendisliği ve teknik çalışmalar için önemli kaynaklar.</p>
+</section>
+
+<main class="container">
+  <h2 class="section-title">Resmî Kurumlar ve Teknik Kaynaklar</h2>
+
+  <div class="links-grid">
+
+    <div class="link-card">
+      <h2>Elektrik Mühendisleri Odası (EMO)</h2>
+      <p>Elektrik, elektronik, elektrik-elektronik ve biyomedikal mühendisliği alanlarında mesleki faaliyetler, duyurular ve teknik bilgiler.</p>
+      <a class="link-button" href="https://www.emo.org.tr/" target="_blank" rel="noopener noreferrer">Resmî Web Sitesini Ziyaret Et</a>
+    </div>
+
+    <div class="link-card">
+      <h2>International Electrotechnical Commission (IEC)</h2>
+      <p>Elektrik ve elektronik teknolojileri alanında uluslararası standartları geliştiren kuruluşun resmî internet sitesi.</p>
+      <a class="link-button" href="https://iec.ch/homepage" target="_blank" rel="noopener noreferrer">IEC Web Sitesini Ziyaret Et</a>
+    </div>
+
+    <div class="link-card">
+      <h2>TEDAŞ – Teknik Şartnameler</h2>
+      <p>Elektrik dağıtım tesisleri, ekipmanlar ve malzemelere yönelik teknik şartname ve dokümanlara erişim.</p>
+      <a class="link-button" href="https://www.tedas.gov.tr/A/1/sartnameler/RoutePage/63c658e3d27de36b22f9cef6" target="_blank" rel="noopener noreferrer">Teknik Şartnameleri Görüntüle</a>
+    </div>
+
+  </div>
+</main>
+
+<footer>
+  <p>Bir Baba Mühendis | Elektrik ve Otomasyon Dünyasında Doğru Bilgi</p>
+  <a href="https://www.instagram.com/birbaba.muhendis/" target="_blank" rel="noopener noreferrer">Instagram</a>
+  <a href="https://www.shopier.com/BirBabaMuhendis" target="_blank" rel="noopener noreferrer">Shopier</a>
+</footer>
+
+</body>
+</html>
