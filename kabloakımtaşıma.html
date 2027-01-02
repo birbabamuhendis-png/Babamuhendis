@@ -2031,3 +2031,673 @@
         tableRef: phaseLookup.tableRef, 
         referenceTempC: method.refTempC, 
         actualAmbientTempC: inp.ambientTempC,
+        totalCorrectionFactor: totalFactor,
+        appliedFactors,
+        phaseResult: {
+          labelTr: "Faz İletkeni",
+          crossSectionMm2: inp.phaseSection,
+          tableAmpacityA: phaseLookup.amps,
+          correctedSingleAmpacityA: singlePhaseIz,
+          parallelCount: inp.parallelCount,
+          totalAmpacityA: totalPhaseIz,
+          tableRef: phaseLookup.tableRef,
+          statusNoteTr: "Doğrulanmış standart tablo değeri kullanıldı."
+        },
+        neutralResult,
+        peResult: evaluatePeCompliance(inp),
+        formulaText,
+        steps,
+        issues,
+        parallelChecklistTr: [
+          "Tüm paralel kablolar aynı iletken malzemesi, kesit, yalıtım türü ve yaklaşık aynı uzunlukta olmalıdır.",
+          "Eşit akım paylaşımı için kablolar simetrik ve düşük empedanslı geometride (ör. L1-L2-L3 üçgen) döşenmelidir.",
+          "Paralel bağlanan tüm devrelerin toplam sayısı gruplama düzeltme katsayısına (k₂) yansıtılmalıdır.",
+          "Her paralel kol için ortak veya koordineli aşırı akım/kısa devre koruması TS HD 60364-4-43 uyarınca kontrol edilmelidir."
+        ]
+      };
+    }
+
+    function renderResultPanel(res) {
+      lastCalculation = res;
+      const panel = document.getElementById("resultPanel");
+
+      const issuesHtml = res.issues.length ? `
+        <div class="stack">
+          ${res.issues.map(i => `
+            <div class="issue-box issue-${i.severity}">
+              <div class="issue-title">${i.title}</div>
+              <div>${i.msg}</div>
+            </div>
+          `).join("")}
+        </div>
+      ` : "";
+
+      
+const exportStripHtml = res.isSuccess ? `
+  <div class="card no-print" style="padding:12px;">
+    <div class="row">
+      <button class="btn btn-primary btn-sm" onclick="saveCurrentRecord(false)">💾 Kaydet</button>
+      <button class="btn btn-sm" onclick="saveCurrentRecord(true)">⚖️ Karşılaştır</button>
+    </div>
+  </div>
+` : "";
+
+
+      let phaseCardHtml = "";
+      if (res.phaseResult) {
+        const p = res.phaseResult;
+        phaseCardHtml = `
+          <div class="card">
+            <div class="cond-head">
+              <div class="cond-left">
+                <div class="cond-badge" style="background:var(--electric-blue);">L</div>
+                <div>
+                  <div style="font-weight:700; color:var(--deep-navy); font-size:13.5px;">FAZ İLETKENİ</div>
+                  <div class="mono" style="font-size:11.5px; color:var(--electric-blue);">${formatMm2Tr(p.crossSectionMm2)}</div>
+                </div>
+              </div>
+              <div class="mono" style="font-size:21px; font-weight:800; color:var(--electric-blue);">${formatAmpereTr(p.totalAmpacityA)}</div>
+            </div>
+            <div class="kv-row"><span class="kv-label">Seçilen kesit</span><span class="kv-val mono">${formatMm2Tr(p.crossSectionMm2)}</span></div>
+            <div class="kv-row"><span class="kv-label">Tek kablo standart kapasitesi (I_tablo)</span><span class="kv-val mono">${formatAmpereTr(p.tableAmpacityA)}</span></div>
+            <div class="kv-row"><span class="kv-label">Toplam düzeltme katsayısı</span><span class="kv-val mono">${formatNumberTr(res.totalCorrectionFactor, 4)}</span></div>
+            <div class="kv-row"><span class="kv-label">Tek kablo düzeltilmiş kapasitesi</span><span class="kv-val mono">${formatAmpereTr(p.correctedSingleAmpacityA)}</span></div>
+            <div class="kv-row"><span class="kv-label">Paralel kablo sayısı (n)</span><span class="kv-val mono">${p.parallelCount} adet</span></div>
+            <div class="kv-row"><span class="kv-label">Toplam akım taşıma kapasitesi (Iz)</span><span class="kv-val mono" style="color:var(--electric-blue);">${formatAmpereTr(p.totalAmpacityA)}</span></div>
+            <div class="help-text" style="margin-top:8px;">${p.statusNoteTr}</div>
+          </div>
+        `;
+      }
+
+      let neutralCardHtml = "";
+      if (!res.input.neutralEnabled) {
+        neutralCardHtml = `
+          <div class="card" style="background:var(--subtle-bg);">
+            <div class="cond-left">
+              <div class="cond-badge" style="background:#94A3B8;">N</div>
+              <div>
+                <div style="font-weight:700; color:var(--muted); font-size:13.5px;">NÖTR İLETKENİ</div>
+                <div class="help-text" style="margin:0;">Nötr iletkeni kullanıcı tarafından devre dışı bırakıldı.</div>
+              </div>
+            </div>
+          </div>
+        `;
+      } else if (res.neutralResult) {
+        const n = res.neutralResult;
+        neutralCardHtml = `
+          <div class="card">
+            <div class="cond-head">
+              <div class="cond-left">
+                <div class="cond-badge" style="background:var(--deep-navy);">N</div>
+                <div>
+                  <div style="font-weight:700; color:var(--deep-navy); font-size:13.5px;">NÖTR İLETKENİ</div>
+                  <div class="mono" style="font-size:11.5px; color:var(--muted);">${formatMm2Tr(n.crossSectionMm2)}</div>
+                </div>
+              </div>
+              ${n.totalAmpacityA != null ? `<div class="mono" style="font-size:21px; font-weight:800; color:var(--deep-navy);">${formatAmpereTr(n.totalAmpacityA)}</div>` : `<span class="pill-status pill-bad">TABLODA YOK</span>`}
+            </div>
+            ${n.errorTr
+              ? `<div class="issue-box issue-ERROR">${n.errorTr}</div>`
+              : `
+                <div class="kv-row"><span class="kv-label">Seçilen kesit</span><span class="kv-val mono">${formatMm2Tr(n.crossSectionMm2)}</span></div>
+                <div class="kv-row"><span class="kv-label">Tek kablo standart kapasitesi (I_tablo)</span><span class="kv-val mono">${formatAmpereTr(n.tableAmpacityA)}</span></div>
+                <div class="kv-row"><span class="kv-label">Toplam düzeltme katsayısı</span><span class="kv-val mono">${formatNumberTr(res.totalCorrectionFactor, 4)}</span></div>
+                <div class="kv-row"><span class="kv-label">Tek kablo düzeltilmiş kapasitesi</span><span class="kv-val mono">${formatAmpereTr(n.correctedSingleAmpacityA)}</span></div>
+                <div class="kv-row"><span class="kv-label">Paralel kablo sayısı (n)</span><span class="kv-val mono">${n.parallelCount} adet</span></div>
+                <div class="kv-row"><span class="kv-label">Toplam akım taşıma kapasitesi (Iz)</span><span class="kv-val mono">${formatAmpereTr(n.totalAmpacityA)}</span></div>
+                <div class="help-text" style="margin-top:8px;">${n.statusNoteTr}</div>
+              `
+            }
+          </div>
+        `;
+      }
+
+      const pe = res.peResult;
+      let peCardHtml = "";
+      if (!pe.isEnabled) {
+        peCardHtml = `
+          <div class="card" style="background:var(--subtle-bg);">
+            <div class="cond-left">
+              <div class="cond-badge" style="background:#94A3B8; font-size:10px;">PE</div>
+              <div>
+                <div style="font-weight:700; color:var(--muted); font-size:13.5px;">TOPRAK (PE) KORUMA İLETKENİ</div>
+                <div class="help-text" style="margin:0;">${pe.explanationTr}</div>
+              </div>
+            </div>
+          </div>
+        `;
+      } else {
+        const pillClass = pe.isCompliant === true ? "pill-ok" : (pe.isCompliant === false ? "pill-bad" : "pill-warn");
+        const pillText = pe.isCompliant === true ? "UYGUN" : (pe.isCompliant === false ? "YETERSİZ" : "ÖZEL KONTROL");
+        peCardHtml = `
+          <div class="card">
+            <div class="cond-head">
+              <div class="cond-left">
+                <div class="cond-badge" style="background:var(--emerald); font-size:10px;">PE</div>
+                <div>
+                  <div style="font-weight:700; color:var(--deep-navy); font-size:13.5px;">TOPRAK (PE) İLETKENİ</div>
+                  <div class="mono" style="font-size:11px; color:var(--hint);">${pe.ruleRef}</div>
+                </div>
+              </div>
+              <span class="pill-status ${pillClass}">${pillText}</span>
+            </div>
+            <div class="kv-row"><span class="kv-label">Seçilen PE kesiti</span><span class="kv-val mono">${formatMm2Tr(pe.selectedPeMm2)}</span></div>
+            <div class="kv-row"><span class="kv-label">Minimum gerekli PE kesiti</span><span class="kv-val mono">${pe.requiredMinPeMm2 != null ? formatMm2Tr(pe.requiredMinPeMm2) : "Adyabatik kontrol"}</span></div>
+            <div style="font-size:12.5px; margin-top:8px;">${pe.explanationTr}</div>
+            <div class="help-text">Not: PE koruma iletkeni sürekli akım taşıma hesabında faz iletkeni gibi değerlendirilmez.</div>
+          </div>
+        `;
+      }
+
+      const detailsHtml = res.isSuccess ? `
+        <div class="card">
+          <h3 class="card-title" style="margin-bottom:10px;">Hesaplama Detayları</h3>
+          <div class="kv-row"><span class="kv-label">Seçilen Standart</span><span class="kv-val">${res.standardCode}</span></div>
+          <div class="kv-row"><span class="kv-label">Sürüm / Kaynak</span><span class="kv-val" style="font-weight:500;">${res.standardEditionTr}</span></div>
+          <div class="kv-row"><span class="kv-label">Kullanılan Tablo</span><span class="kv-val mono" style="color:var(--electric-blue);">${res.tableRef}</span></div>
+          <div class="kv-row"><span class="kv-label">Referans Ortam Sıcaklığı</span><span class="kv-val mono">${res.referenceTempC} °C</span></div>
+          <div class="kv-row"><span class="kv-label">Gerçek Ortam Sıcaklığı</span><span class="kv-val mono">${res.actualAmbientTempC} °C</span></div>
+          ${res.appliedFactors.map(f => `
+            <div class="kv-row">
+              <span class="kv-label">${f.symbol} ${f.name} (${f.isManual ? "Manuel" : f.source})</span>
+              <span class="kv-val mono" style="${f.isManual ? "color:var(--amber-dark);" : ""}">${formatNumberTr(f.value, 2)}</span>
+            </div>
+          `).join("")}
+          <div class="kv-row"><span class="kv-label">Paralel Kablo Sayısı (n)</span><span class="kv-val mono">${res.input.parallelCount} adet</span></div>
+
+          <div class="formula-box">
+            <div class="mono" style="font-size:10.5px; font-weight:700; color:var(--electric-blue);">HESAPLAMA FORMÜLÜ</div>
+            <div class="mono" style="font-size:14px; font-weight:700; color:var(--deep-navy); margin-top:3px;">${res.formulaText}</div>
+          </div>
+
+          <div style="font-weight:700; font-size:13px; color:var(--deep-navy); margin-top:10px;">Adım Adım Çözüm</div>
+          ${res.steps.map(s => `
+            <div class="step-item">
+              <div style="font-size:12.5px; font-weight:600; color:var(--deep-navy);">${s.index}. ${s.title}</div>
+              <div class="mono" style="font-size:12px; font-weight:700; color:var(--electric-blue); margin-top:2px;">${s.expr}</div>
+              ${s.note ? `<div class="help-text" style="margin-top:2px;">${s.note}</div>` : ""}
+            </div>
+          `).join("")}
+        </div>
+      ` : "";
+
+      const parallelChecklistHtml = (res.isSuccess && res.input.parallelCount > 1) ? `
+        <div class="card">
+          <h3 class="card-title" style="margin-bottom:8px;">Paralel Kablo Teknik Kontrol Listesi</h3>
+          <ul style="margin:0; padding-left:18px; font-size:12.5px; display:flex; flex-direction:column; gap:6px;">
+            ${res.parallelChecklistTr.map(n => `<li>${n}</li>`).join("")}
+          </ul>
+        </div>
+      ` : "";
+
+      document.getElementById("detailsPanel").innerHTML = detailsHtml || `<div class="card">Geçerli bir hesaplama olmadığı için detay üretilmedi. Hesapla sekmesindeki uyarıları inceleyin.</div>`;
+      panel.innerHTML = `
+        <div class="hero-card">
+          <div class="hero-top">
+            <span class="hero-badge ${res.isSuccess ? "" : "err"}">${res.tableRef || "HESAPLAMA DURDURULDU"}</span>
+            <span class="mono" style="font-size:12px; color:#BFD7FF;">k_toplam = ${formatNumberTr(res.totalCorrectionFactor, 3)}</span>
+          </div>
+          <div style="margin-top:8px; font-size:14px; font-weight:600; color:#BFD7FF;">${res.input.title}</div>
+          ${res.isSuccess ? `
+            <div class="hero-amp">${formatAmpereTr(res.phaseResult.totalAmpacityA)}</div>
+            <div style="font-size:12px; color:rgba(255,255,255,0.82);">
+              ${res.input.material === "CU" ? "Bakır (Cu)" : "Alüminyum (Al)"} • ${res.input.insulation} •
+              ${formatMm2Tr(res.input.phaseSection)} • ${res.input.method} • ${res.input.parallelCount} paralel kablo
+            </div>
+          ` : `
+            <div class="display" style="font-size:22px; font-weight:700; margin:8px 0 4px;">Standart Doğrulama Hatası</div>
+            <div style="font-size:12px; color:rgba(255,255,255,0.82);">Eksik veya uyumsuz parametreler nedeniyle tahmini değer üretilmedi. Aşağıdaki uyarıları inceleyin.</div>
+          `}
+        </div>
+        ${exportStripHtml}
+        ${issuesHtml}
+        ${phaseCardHtml}
+        ${neutralCardHtml}
+        ${peCardHtml}
+        ${res.isSuccess ? `<button type="button" class="details-link" onclick="switchTab('details'); window.scrollTo(0,0);">📋 Hesaplama detaylarını gör</button>` : ""}
+        ${parallelChecklistHtml}
+        <div class="disclaimer-box"><strong>Mühendislik Sorumluluk Reddi:</strong> ${DISCLAIMER_TR}</div>
+      `;
+    }
+
+    function onInputChanged() {
+      readInputsFromDOM();
+      renderChips();
+      const res = calculateEngine(state);
+      renderResultPanel(res);
+    }
+
+    function runCalculation(scrollToResult = false) {
+      onInputChanged();
+      if (scrollToResult && window.innerWidth <= 1024) {
+        document.getElementById("resultPanel").scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    }
+
+    function resetInputs() {
+      state.title = "Yeni Kablo Hesabı";
+      state.material = "CU";
+      state.insulation = "XLPE";
+      state.core = "FOUR";
+      state.loaded = "THREE";
+      state.method = "C";
+      state.subFormation = "STANDARD";
+      state.phaseSection = 16.0;
+      state.neutralEnabled = true;
+      state.neutralSection = 16.0;
+      state.peEnabled = true;
+      state.peSection = 16.0;
+      state.peSameMat = true;
+      state.ambientTempC = 30;
+      state.useManualTemp = false;
+      state.manualTempFactor = 1.0;
+      state.circuitCount = 1;
+      state.groupingArr = "WALL_TOUCH";
+      state.useManualGrouping = false;
+      state.manualGroupingFactor = 1.0;
+      state.soilResistivity = 2.5;
+      state.useManualSoil = false;
+      state.manualSoilFactor = 1.0;
+      state.burialDepth = 0.7;
+      state.useManualDepth = false;
+      state.manualDepthFactor = 1.0;
+      state.otherFactor = 1.0;
+      state.otherFactorNote = "";
+      state.parallelCount = 1;
+      syncStateToDOM();
+      onInputChanged();
+      showToast("Hesaplama alanları varsayılan değerlere sıfırlandı.");
+    }
+
+    function startNewCalculation() {
+      resetInputs();
+      state.title = `Kablo Hesabı #${records.length + 1}`;
+      document.getElementById("calcTitle").value = state.title;
+      onInputChanged();
+      showToast("Yeni hesaplama başlatıldı.");
+    }
+
+    function syncStateToDOM() {
+      document.getElementById("calcTitle").value = state.title;
+      document.querySelectorAll("#materialGrid .option-tile").forEach(el => el.classList.toggle("active", el.dataset.val === state.material));
+      document.querySelectorAll("#insulationGrid .option-tile").forEach(el => el.classList.toggle("active", el.dataset.val === state.insulation));
+      document.getElementById("coreStructure").value = state.core;
+      syncLoadedUI();
+      document.getElementById("phaseSection").value = String(state.phaseSection);
+      document.getElementById("neutralEnabled").checked = state.neutralEnabled;
+      document.getElementById("neutralSectionWrap").style.display = state.neutralEnabled ? "block" : "none";
+      document.getElementById("neutralSection").value = String(state.neutralSection);
+      document.getElementById("peEnabled").checked = state.peEnabled;
+      document.getElementById("peSectionWrap").style.display = state.peEnabled ? "block" : "none";
+      document.getElementById("peSection").value = String(state.peSection);
+      document.getElementById("peSameMat").checked = state.peSameMat;
+      document.getElementById("installMethod").value = state.method;
+      document.getElementById("ambientTemp").value = String(state.ambientTempC);
+      document.getElementById("useManualTemp").checked = state.useManualTemp;
+      document.getElementById("manualTempFactor").value = String(state.manualTempFactor);
+      document.getElementById("groupingArr").value = state.groupingArr;
+      document.getElementById("circuitCount").value = String(state.circuitCount);
+      document.getElementById("useManualGrouping").checked = state.useManualGrouping;
+      document.getElementById("manualGroupingFactor").value = String(state.manualGroupingFactor);
+      document.getElementById("soilResistivity").value = String(state.soilResistivity);
+      document.getElementById("useManualSoil").checked = state.useManualSoil;
+      document.getElementById("manualSoilFactor").value = String(state.manualSoilFactor);
+      document.getElementById("burialDepth").value = String(state.burialDepth);
+      document.getElementById("useManualDepth").checked = state.useManualDepth;
+      document.getElementById("manualDepthFactor").value = String(state.manualDepthFactor);
+      document.getElementById("otherFactor").value = String(state.otherFactor);
+      document.getElementById("otherFactorNote").value = state.otherFactorNote;
+      document.getElementById("parallelCount").value = String(state.parallelCount);
+      setInstallationMethod(state.method, false);
+    }
+
+    function createRecordFromResult(res, pinned) {
+      const inp = res.input;
+      const peStatus = res.peResult.isCompliant === true ? "Uygun" : (res.peResult.isCompliant === false ? "Yetersiz" : (res.peResult.isEnabled ? "Özel kontrol" : "Devre dışı"));
+      return {
+        id: Date.now() + Math.floor(Math.random() * 1000),
+        title: inp.title,
+        createdAt: new Date().toLocaleString("tr-TR"),
+        summaryLine: `${inp.material} • ${inp.insulation} • ${formatMm2Tr(inp.phaseSection)} • ${inp.method} • ${LOADED_META[inp.loaded].count} yüklü • n=${inp.parallelCount}`,
+        tableRef: res.tableRef || "-",
+        phaseSectionMm2: inp.phaseSection,
+        singleAmpacityA: res.phaseResult.correctedSingleAmpacityA,
+        totalCorrectionFactor: res.totalCorrectionFactor,
+        parallelCount: inp.parallelCount,
+        totalAmpacityA: res.phaseResult.totalAmpacityA,
+        neutralAmpacityA: res.neutralResult?.totalAmpacityA ?? null,
+        peStatusTr: peStatus,
+        pinned,
+        stateSnapshot: { ...inp }
+      };
+    }
+
+    function saveCurrentRecord(pinned = false) {
+      const res = calculateEngine(state);
+      if (!res.isSuccess) {
+        showToast("Geçerli bir hesaplama sonucu olmadan kayıt yapılamaz.");
+        return;
+      }
+      const rec = createRecordFromResult(res, pinned);
+      records.unshift(rec);
+      persistRecords();
+      showToast(pinned
+        ? `Kaydedildi ve karşılaştırmaya eklendi (${formatAmpereTr(rec.totalAmpacityA)}).`
+        : `Hesaplama geçmişe kaydedildi (${formatAmpereTr(rec.totalAmpacityA)}).`);
+    }
+
+    function saveCurrentAndPin() {
+      saveCurrentRecord(true);
+      renderCompare();
+    }
+
+    function togglePin(id) {
+      const item = records.find(r => r.id === id);
+      if (!item) return;
+      item.pinned = !item.pinned;
+      persistRecords();
+      renderHistory();
+      renderCompare();
+      showToast(item.pinned ? `'${item.title}' karşılaştırmaya eklendi.` : `'${item.title}' karşılaştırmadan çıkarıldı.`);
+    }
+
+    function loadRecord(id) {
+      const item = records.find(r => r.id === id);
+      if (!item || !item.stateSnapshot) return;
+      Object.assign(state, item.stateSnapshot);
+      syncStateToDOM();
+      switchTab("calculate");
+      onInputChanged();
+      showToast(`'${item.title}' hesaplama ekranına yüklendi.`);
+    }
+
+    function deleteRecord(id) {
+      records = records.filter(r => r.id !== id);
+      persistRecords();
+      renderHistory();
+      renderCompare();
+      showToast("Kayıt silindi.");
+    }
+
+    function clearAllHistory() {
+      if (!records.length) return;
+      records = [];
+      persistRecords();
+      renderHistory();
+      renderCompare();
+      showToast("Tüm hesaplama geçmişi temizlendi.");
+    }
+
+    function renderHistory() {
+      const box = document.getElementById("historyContent");
+      if (!records.length) {
+        box.innerHTML = `<div class="help-text" style="padding:18px 0;">Henüz kayıtlı hesaplama bulunmuyor. Hesaplama sonucundan <strong>Kaydet</strong> ile ekleyebilirsiniz.</div>`;
+        return;
+      }
+      box.innerHTML = `<div class="stack">${records.map(r => `
+        <div class="card" style="background:var(--subtle-bg);">
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px; flex-wrap:wrap;">
+            <div>
+              <div style="font-weight:700; color:var(--deep-navy); font-size:14.5px;">${r.title}</div>
+              <div class="help-text">${r.createdAt} • <strong>${r.tableRef}</strong></div>
+              <div style="font-size:12.5px; color:var(--muted); margin-top:4px;">${r.summaryLine}</div>
+            </div>
+            <div style="text-align:right;">
+              <div class="mono" style="font-size:20px; font-weight:800; color:var(--electric-blue);">${formatAmpereTr(r.totalAmpacityA)}</div>
+              <div class="mono" style="font-size:11px; color:var(--hint);">k_top: ${formatNumberTr(r.totalCorrectionFactor, 3)} • PE: ${r.peStatusTr}</div>
+            </div>
+          </div>
+          <div class="row no-print" style="margin-top:10px;">
+            <button class="btn btn-sm btn-primary" onclick="loadRecord(${r.id})">📥 Yükle</button>
+            <button class="btn btn-sm" onclick="togglePin(${r.id})">${r.pinned ? "📌 Karşılaştırmadan Çıkar" : "⚖️ Karşılaştır"}</button>
+            <button class="btn btn-danger-outline btn-sm" onclick="deleteRecord(${r.id})">🗑 Sil</button>
+          </div>
+        </div>
+      `).join("")}</div>`;
+    }
+
+    function renderCompare() {
+      const pinned = records.filter(r => r.pinned);
+      const box = document.getElementById("compareContent");
+      if (!pinned.length) {
+        box.innerHTML = `<div class="help-text" style="padding:18px 0;">Karşılaştırma için henüz sabitlenmiş kayıt yok. <strong>Mevcut Hesabı Ekle</strong> butonuna basabilir veya Geçmiş sekmesinden kayıt pinleyebilirsiniz.</div>`;
+        return;
+      }
+      const rows = [
+        ["Standart Çizelge", r => r.tableRef],
+        ["Özet Parametreler", r => r.summaryLine],
+        ["Faz Kesiti", r => formatMm2Tr(r.phaseSectionMm2)],
+        ["Tek Kablo Düzeltilmiş", r => formatAmpereTr(r.singleAmpacityA)],
+        ["Toplam Katsayı (k_top)", r => formatNumberTr(r.totalCorrectionFactor, 4)],
+        ["Paralel Sayısı (n)", r => `${r.parallelCount} adet`],
+        ["Faz Toplam Iz", r => `<strong>${formatAmpereTr(r.totalAmpacityA)}</strong>`],
+        ["Nötr Toplam Iz", r => r.neutralAmpacityA != null ? formatAmpereTr(r.neutralAmpacityA) : "—"],
+        ["PE Durumu", r => r.peStatusTr]
+      ];
+      box.innerHTML = `
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Kriter</th>
+                ${pinned.map(p => `<th>${p.title} <button class="btn btn-sm" style="margin-left:6px; padding:2px 6px;" onclick="togglePin(${p.id})">✕</button></th>`).join("")}
+              </tr>
+            </thead>
+            <tbody>
+              ${rows.map(([label, fn]) => `
+                <tr>
+                  <td><strong>${label}</strong></td>
+                  ${pinned.map(p => `<td class="mono">${fn(p)}</td>`).join("")}
+                </tr>
+              `).join("")}
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    function setTableSubTab(sub) {
+      activeTableSubTab = sub;
+      ["amp", "temp", "soil", "grp"].forEach(k => {
+        document.getElementById(`tblTab_${k}`).classList.toggle("active", k === sub);
+      });
+      renderTables();
+    }
+
+    function renderTables() {
+      document.getElementById("stdSourceNote").textContent = SOURCE_NOTE_TR;
+      const card = document.getElementById("tablesBodyCard");
+      if (activeTableSubTab === "amp") {
+        card.innerHTML = `
+          <h3 class="card-title" style="margin-bottom:10px;">Akım Taşıma Kapasitesi Satırları (${DB.ampEntries.length} kayıt)</h3>
+          <div class="table-wrap" style="max-height:520px;">
+            <table>
+              <thead><tr><th>Tablo</th><th>Malzeme</th><th>Yalıtım</th><th>Yöntem</th><th>Dizilim</th><th>Yüklü</th><th>Kesit</th><th>Iz (A)</th><th>Ref °C</th></tr></thead>
+              <tbody>
+                ${DB.ampEntries.map(r => `
+                  <tr>
+                    <td class="mono">${r.tableRef}</td>
+                    <td>${r.material}</td>
+                    <td>${r.insulation}</td>
+                    <td class="mono">${r.method}</td>
+                    <td class="mono">${r.subFormation}</td>
+                    <td class="mono">${r.loaded}</td>
+                    <td class="mono">${formatMm2Tr(r.section)}</td>
+                    <td class="mono"><strong>${formatNumberTr(r.amps, 1)}</strong></td>
+                    <td class="mono">${r.refTempC} °C</td>
+                  </tr>
+                `).join("")}
+              </tbody>
+            </table>
+          </div>`;
+      } else if (activeTableSubTab === "temp") {
+        card.innerHTML = `
+          <h3 class="card-title" style="margin-bottom:10px;">Sıcaklık Düzeltme Katsayıları (Çizelge B.52.14 & B.52.15)</h3>
+          <div class="table-wrap" style="max-height:520px;">
+            <table>
+              <thead><tr><th>Tablo</th><th>Ortam</th><th>Yalıtım Grubu</th><th>Sıcaklık (°C)</th><th>Katsayı (k₁)</th></tr></thead>
+              <tbody>
+                ${DB.tempEntries.map(r => `
+                  <tr>
+                    <td class="mono">${r.tableRef}</td>
+                    <td>${r.env === "AIR" ? "Havada (ref. 30°C)" : "Toprakta (ref. 20°C)"}</td>
+                    <td class="mono">${r.ins}</td>
+                    <td class="mono">${r.tempC} °C</td>
+                    <td class="mono"><strong>${formatNumberTr(r.factor, 2)}</strong></td>
+                  </tr>
+                `).join("")}
+              </tbody>
+            </table>
+          </div>`;
+      } else if (activeTableSubTab === "soil") {
+        card.innerHTML = `
+          <h3 class="card-title" style="margin-bottom:10px;">Toprak Isıl Özdirenci Düzeltme Katsayıları (Çizelge B.52.16)</h3>
+          <div class="table-wrap" style="max-height:520px;">
+            <table>
+              <thead><tr><th>Tablo</th><th>Yöntem</th><th>Özdirenç (K·m/W)</th><th>Katsayı (k₃)</th><th>Zemin Koşulu</th></tr></thead>
+              <tbody>
+                ${DB.soilEntries.map(r => `
+                  <tr>
+                    <td class="mono">${r.tableRef}</td>
+                    <td class="mono">${r.method}</td>
+                    <td class="mono">${formatNumberTr(r.rho, 1)} K·m/W</td>
+                    <td class="mono"><strong>${formatNumberTr(r.factor, 2)}</strong></td>
+                    <td>${r.cond}</td>
+                  </tr>
+                `).join("")}
+              </tbody>
+            </table>
+          </div>`;
+      } else {
+        card.innerHTML = `
+          <h3 class="card-title" style="margin-bottom:10px;">Gruplama Düzeltme Katsayıları (Çizelge B.52.17–B.52.19)</h3>
+          <div class="table-wrap" style="max-height:520px;">
+            <table>
+              <thead><tr><th>Tablo</th><th>Düzen Kodu</th><th>Devre Sayısı</th><th>Katsayı (k₂)</th><th>Açıklama</th></tr></thead>
+              <tbody>
+                ${DB.grpEntries.map(r => `
+                  <tr>
+                    <td class="mono">${r.tableRef}</td>
+                    <td class="mono">${r.arrKey}</td>
+                    <td class="mono">${r.count}</td>
+                    <td class="mono"><strong>${formatNumberTr(r.factor, 2)}</strong></td>
+                    <td>${r.desc}</td>
+                  </tr>
+                `).join("")}
+              </tbody>
+            </table>
+          </div>`;
+      }
+    }
+
+    function exportCsv(res) {
+      if (!res || !res.isSuccess) return;
+      const lines = [
+        "Kablo Akım Taşıma Kapasitesi Hesap Raporu;",
+        `Standart;${res.standardCode}`,
+        `Sürüm;${res.standardEditionTr}`,
+        `Hesap Başlığı;${res.input.title}`,
+        `İletken Malzemesi;${res.input.material}`,
+        `Yalıtım Türü;${res.input.insulation}`,
+        `Damar Sayısı;${CORE_META[res.input.core].labelTr}`,
+        `Yüklü İletken Sayısı;${LOADED_META[res.input.loaded].labelTr}`,
+        `Döşeme Yöntemi;${res.input.method} - ${METHOD_META[res.input.method].desc}`,
+        `Kullanılan Tablo;${res.tableRef}`,
+        `Referans Sıcaklık (°C);${res.referenceTempC}`,
+        `Gerçek Ortam Sıcaklığı (°C);${res.actualAmbientTempC}`,
+        `Paralel Kablo Sayısı (n);${res.input.parallelCount}`,
+        "",
+        "KATSAYI;AÇIKLAMA;DEĞER;KAYNAK",
+        ...res.appliedFactors.map(f => `${f.symbol};${f.name};${formatNumberTr(f.value, 2)};${f.source}`),
+        `k_toplam;Toplam Düzeltme Katsayısı;${formatNumberTr(res.totalCorrectionFactor, 4)};Çarpım`,
+        "",
+        "İLETKEN;KESİT;I_TABLO (A);I_TEK DÜZELTİLMİŞ (A);PARALEL (n);I_TOPLAM (A);TABLO",
+        `Faz;${formatMm2Tr(res.phaseResult.crossSectionMm2)};${formatNumberTr(res.phaseResult.tableAmpacityA, 1)};${formatNumberTr(res.phaseResult.correctedSingleAmpacityA, 1)};${res.phaseResult.parallelCount};${formatNumberTr(res.phaseResult.totalAmpacityA, 1)};${res.phaseResult.tableRef}`
+      ];
+      if (res.neutralResult && res.neutralResult.totalAmpacityA != null) {
+        const n = res.neutralResult;
+        lines.push(`Nötr;${formatMm2Tr(n.crossSectionMm2)};${formatNumberTr(n.tableAmpacityA, 1)};${formatNumberTr(n.correctedSingleAmpacityA, 1)};${n.parallelCount};${formatNumberTr(n.totalAmpacityA, 1)};${n.tableRef}`);
+      }
+      lines.push("", `PE KONTROLÜ;${res.peResult.ruleRef};${res.peResult.explanationTr}`, `FORMÜL;${res.formulaText}`, `UYARI;${DISCLAIMER_TR}`);
+
+      const bom = "\uFEFF";
+      const blob = new Blob([bom + lines.join("\r\n")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `tablo_${res.input.title.toLowerCase().replace(/[^a-z0-9ğüşıöç]+/gi, "_")}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("Excel uyumlu CSV dosyası indirildi.");
+    }
+
+    // Init
+    populateSectionSelects();
+    updateBadges();
+    setInstallationMethod(state.method, false);
+    onInputChanged();
+  </script>
+<script>
+/* Bir Baba Mühendis - hesaplama araçları için ortak üst menü.
+   Sayfanın kendi stillerinden etkilenmesin diye Shadow DOM kullanır. */
+(function () {
+  var body = document.body;
+
+  var font = document.createElement('link');
+  font.rel = 'stylesheet';
+  font.href = 'https://fonts.googleapis.com/css2?family=Barlow:wght@500;600&family=Barlow+Semi+Condensed:wght@700&display=swap';
+  document.head.appendChild(font);
+
+  var cs = getComputedStyle(body);
+  var pt = cs.paddingTop, pr = cs.paddingRight, pl = cs.paddingLeft;
+  if (cs.display.indexOf('flex') > -1) {
+    body.style.flexDirection = 'column';
+    body.style.alignItems = 'center';
+    body.style.justifyContent = 'flex-start';
+  }
+
+  var base = '<style>*{margin:0;padding:0;box-sizing:border-box}' +
+    'a{text-decoration:none;color:inherit}' +
+    '.wrap{max-width:1120px;margin:auto;padding-left:16px;padding-right:16px}</style>';
+
+  function makeHost(css, html) {
+    var host = document.createElement('div');
+    host.className = 'no-print';
+    host.style.cssText = 'display:block;align-self:stretch;flex-shrink:0;margin:0 -' + pr + ' 0 -' + pl + ';' + css;
+    host.attachShadow({ mode: 'open' }).innerHTML = base + html;
+    return host;
+  }
+
+  var brand = makeHost('background:#fff;margin-top:-' + pt + ';',
+    '<style>.brand{display:flex;align-items:center;gap:12px;padding-top:12px;padding-bottom:12px;color:#0f2238;font:700 21px/1.2 "Barlow Semi Condensed",Arial,sans-serif}' +
+    'img{width:50px;height:50px;object-fit:contain}' +
+    'small{display:block;font:500 12px Barlow,Arial,sans-serif;color:#5b6a7d}</style>' +
+    '<a href="index.html" class="brand wrap"><img src="1790286657779.png" alt="Bir Baba Mühendis Logo">' +
+    '<span>BİR BABA MÜHENDİS<small>Elektrik, Otomasyon, Mühendislik</small></span></a>');
+
+  var links = [
+    ['index.html', 'Ana Sayfa'],
+    ['hesaplama-araclari.html', 'Hesaplama Araçları'],
+    ['makaleler.html', 'Teknik Makaleler'],
+    ['otomasyon.html', 'Otomasyon'],
+    ['egitim.html', 'Eğitim'],
+    ['faydali-linkler.html', 'Faydalı Linkler']
+  ];
+
+  var tabs = makeHost('position:sticky;top:0;z-index:1000;margin-bottom:16px;background:#0f2238;border-bottom:3px solid #f58220;',
+    '<style>.wrap{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding-top:8px;padding-bottom:8px}' +
+    'a{display:flex;align-items:center;justify-content:center;text-align:center;min-height:42px;padding:4px 6px;border-radius:6px;background:#1d3c5e;color:#fff;font:600 13px/1.2 Barlow,Arial,sans-serif}' +
+    'a:hover,a.on{background:#f58220;color:#0f2238}' +
+    '@media(min-width:760px){.wrap{grid-template-columns:repeat(6,1fr)}a{font-size:14px}}</style>' +
+    '<nav class="wrap" aria-label="Ana menü">' +
+    links.map(function (l) {
+      return '<a href="' + l[0] + '"' + (l[0] === 'hesaplama-araclari.html' ? ' class="on"' : '') + '>' + l[1] + '</a>';
+    }).join('') +
+    '</nav>');
+
+  body.insertBefore(tabs, body.firstChild);
+  body.insertBefore(brand, tabs);
+})();
+</script>
+</body>
+</html>
