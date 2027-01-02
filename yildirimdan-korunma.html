@@ -283,6 +283,9 @@
     </div>
   </div>
 
+  <div class="input-hint">Not: 50 cm küre-yapı boşluğu bir tasarım kabulüdür. Ayırma mesafesi (s) ayrıca hesaplanmalıdır; bu araç hesaplamaz.</div>
+  <div class="warning-box" id="sideWarn" style="display:none">⚠️ Yükseklik, yuvarlanan küre yarıçapından büyük (h &gt; r). Yan yüzeylere yıldırım düşme riski ayrıca değerlendirilmelidir.</div>
+
   <!-- Dinamik SVG Görselleştirme Kartı -->
   <div class="card">
 
@@ -402,7 +405,12 @@
     document.getElementById('meshVal').innerText = data.mesh;
     document.getElementById('sphereVal').innerText = `${data.sphere} m`;
 
+    document.getElementById('sideWarn').style.display = h > data.sphere ? 'block' : 'none';
+
     if (h <= 0) {
+      document.getElementById('alphaVal').classList.remove("error");
+      document.getElementById('rpVal').classList.remove("error");
+      document.getElementById('diagram').innerHTML = '';
       document.getElementById('alphaVal').innerText = "-";
       document.getElementById('rpVal').innerText = "-";
       return;
