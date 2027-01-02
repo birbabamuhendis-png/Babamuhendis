@@ -644,5 +644,67 @@
   window.onload = calculate;
 </script>
 
+<script>
+/* Bir Baba Mühendis - hesaplama araçları için ortak üst menü.
+   Sayfanın kendi stillerinden etkilenmesin diye Shadow DOM kullanır. */
+(function () {
+  var body = document.body;
+
+  var font = document.createElement('link');
+  font.rel = 'stylesheet';
+  font.href = 'https://fonts.googleapis.com/css2?family=Barlow:wght@500;600&family=Barlow+Semi+Condensed:wght@700&display=swap';
+  document.head.appendChild(font);
+
+  var cs = getComputedStyle(body);
+  var pt = cs.paddingTop, pr = cs.paddingRight, pl = cs.paddingLeft;
+  if (cs.display.indexOf('flex') > -1) {
+    body.style.flexDirection = 'column';
+    body.style.alignItems = 'center';
+    body.style.justifyContent = 'flex-start';
+  }
+
+  var base = '<style>*{margin:0;padding:0;box-sizing:border-box}' +
+    'a{text-decoration:none;color:inherit}' +
+    '.wrap{max-width:1120px;margin:auto;padding-left:16px;padding-right:16px}</style>';
+
+  function makeHost(css, html) {
+    var host = document.createElement('div');
+    host.style.cssText = 'display:block;align-self:stretch;flex-shrink:0;margin:0 -' + pr + ' 0 -' + pl + ';' + css;
+    host.attachShadow({ mode: 'open' }).innerHTML = base + html;
+    return host;
+  }
+
+  var brand = makeHost('background:#fff;margin-top:-' + pt + ';',
+    '<style>.brand{display:flex;align-items:center;gap:12px;padding-top:12px;padding-bottom:12px;color:#0f2238;font:700 21px/1.2 "Barlow Semi Condensed",Arial,sans-serif}' +
+    'img{width:50px;height:50px;object-fit:contain}' +
+    'small{display:block;font:500 12px Barlow,Arial,sans-serif;color:#5b6a7d}</style>' +
+    '<a href="index.html" class="brand wrap"><img src="1790286657779.png" alt="Bir Baba Mühendis Logo">' +
+    '<span>BİR BABA MÜHENDİS<small>Elektrik, Otomasyon, Mühendislik</small></span></a>');
+
+  var links = [
+    ['index.html', 'Ana Sayfa'],
+    ['hesaplama-araclari.html', 'Hesaplama Araçları'],
+    ['makaleler.html', 'Teknik Makaleler'],
+    ['otomasyon.html', 'Otomasyon'],
+    ['egitim.html', 'Eğitim'],
+    ['faydali-linkler.html', 'Faydalı Linkler']
+  ];
+
+  var tabs = makeHost('position:sticky;top:0;z-index:1000;margin-bottom:16px;background:#0f2238;border-bottom:3px solid #f58220;',
+    '<style>.wrap{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding-top:8px;padding-bottom:8px}' +
+    'a{display:flex;align-items:center;justify-content:center;text-align:center;min-height:42px;padding:4px 6px;border-radius:6px;background:#1d3c5e;color:#fff;font:600 13px/1.2 Barlow,Arial,sans-serif}' +
+    'a:hover,a.on{background:#f58220;color:#0f2238}' +
+    '@media(min-width:760px){.wrap{grid-template-columns:repeat(6,1fr)}a{font-size:14px}}</style>' +
+    '<nav class="wrap" aria-label="Ana menü">' +
+    links.map(function (l) {
+      return '<a href="' + l[0] + '"' + (l[0] === 'hesaplama-araclari.html' ? ' class="on"' : '') + '>' + l[1] + '</a>';
+    }).join('') +
+    '</nav>');
+
+  body.insertBefore(tabs, body.firstChild);
+  body.insertBefore(brand, tabs);
+})();
+</script>
+
 </body>
 </html>
