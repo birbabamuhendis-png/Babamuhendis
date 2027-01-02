@@ -1,226 +1,135 @@
-
 <!DOCTYPE html>
 <html lang="tr">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Hesaplama Araçları | Bir Baba Mühendis</title>
 <meta name="description" content="Bir Baba Mühendis elektrik mühendisliği hesaplama araçları.">
-
+<meta name="theme-color" content="#0f2238">
+<title>Hesaplama Araçları | Bir Baba Mühendis</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Semi+Condensed:wght@600;700&display=swap" rel="stylesheet">
 <style>
-:root {
-  --navy: #142b45;
-  --orange: #f58220;
-  --light: #f4f6f9;
-  --text: #263445;
-}
-* { margin:0; padding:0; box-sizing:border-box; }
-body {
-  font-family:Arial,sans-serif;
-  color:var(--text);
-  line-height:1.6;
-}
-a { text-decoration:none; }
-header {
-  position: sticky;
-  top: 0;
-  z-index: 1000;
-  background:white;
-  border-bottom:1px solid #e5e9ef;
-}
-.nav {
-  max-width:1150px;
-  margin:auto;
-  padding:12px 22px;
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  flex-wrap:wrap;
-  gap:15px;
-}
-.brand {
-  display:flex;
-  align-items:center;
-  gap:10px;
-  color:var(--navy);
-  font-weight:bold;
-}
-.brand img { width:48px;height:48px;object-fit:contain; }
-.brand small {
-  display:block;
-  font-size:10px;
-  font-weight:normal;
-}
-nav { display:flex;gap:16px;flex-wrap:wrap; }
-nav a { color:var(--navy);font-size:13px;font-weight:bold; }
-nav a:hover { color:var(--orange); }
+:root{--navy:#0f2238;--navy2:#1d3c5e;--orange:#f58220;--bg:#eef1f5;--line:#d8dee7;--text:#263445;--muted:#5b6a7d}
+*{margin:0;padding:0;box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{font-family:Barlow,Arial,sans-serif;color:var(--text);background:var(--bg);line-height:1.55}
+a{text-decoration:none;color:inherit}
+h1,h2,h3,.brand{font-family:'Barlow Semi Condensed',Arial,sans-serif;line-height:1.2}
+a:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+.wrap{max-width:1120px;margin:auto;padding-left:16px;padding-right:16px}
 
-.hero {
-  background:linear-gradient(120deg,#142b45,#294d6c);
-  color:white;
-  padding:55px 22px;
-}
-.hero-inner { max-width:1100px;margin:auto; }
-.hero h1 { font-size:34px;margin-bottom:12px; }
-.hero p { color:#e0e8f0;max-width:700px; }
+/* Üst bölüm ve sekmeler */
+header{background:#fff}
+.brand{display:flex;align-items:center;gap:12px;padding-top:12px;padding-bottom:12px;color:var(--navy);font-size:21px;font-weight:700}
+.brand img{width:50px;height:50px;object-fit:contain}
+.brand small{display:block;font:500 12px Barlow,Arial,sans-serif;color:var(--muted)}
+.tabs{background:var(--navy);position:sticky;top:0;z-index:10;border-bottom:3px solid var(--orange)}
+.tabs .wrap{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding-top:8px;padding-bottom:8px}
+.tabs a{display:flex;align-items:center;justify-content:center;text-align:center;min-height:42px;padding:4px 6px;border-radius:6px;background:var(--navy2);color:#fff;font-size:13px;font-weight:600;line-height:1.2}
+.tabs a:hover,.tabs a[aria-current]{background:var(--orange);color:var(--navy)}
 
-.container {
-  max-width:1100px;
-  margin:auto;
-  padding:50px 22px 70px;
-}
-.breadcrumb {
-  font-size:13px;
-  color:#64748b;
-  margin-bottom:25px;
-}
-.breadcrumb a { color:var(--orange); }
-.cards {
-  display:grid;
-  grid-template-columns:repeat(auto-fit,minmax(260px,1fr));
-  gap:22px;
-}
-.card {
-  border:1px solid #e5e9ef;
-  border-radius:12px;
-  padding:25px;
-  background:white;
-  box-shadow:0 4px 14px rgba(20,43,69,.05);
-}
-.card-icon { font-size:32px;margin-bottom:12px; }
-.card h2 { color:var(--navy);font-size:20px;margin-bottom:10px; }
-.card p { color:#64748b;font-size:14px;margin-bottom:20px; }
-.btn {
-  display:inline-block;
-  background:var(--orange);
-  color:white;
-  padding:11px 17px;
-  border-radius:7px;
-  font-weight:bold;
-  font-size:14px;
-}
-.btn:hover { background:#df6c10; }
+/* Giriş alanı */
+.hero{color:#fff;padding:52px 0;background-color:var(--navy2);background-image:linear-gradient(rgba(255,255,255,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.06) 1px,transparent 1px);background-size:28px 28px}
+.hero h1{font-size:clamp(30px,5vw,50px);max-width:680px;margin-bottom:14px}
+.hero p{max-width:620px;color:#dbe5ef;margin-bottom:24px}
+.buttons{display:flex;flex-wrap:wrap;gap:10px}
+.btn{display:inline-block;padding:12px 20px;border-radius:6px;font-weight:600;background:var(--orange);color:var(--navy);border:2px solid var(--orange)}
+.btn.alt{background:transparent;color:#fff;border-color:#fff}
+.btn:hover{filter:brightness(1.1)}
 
-footer {
-  background:var(--navy);
-  color:white;
-  padding:35px 22px 18px;
+/* Kartlar */
+section.wrap{padding-top:44px;padding-bottom:44px}
+h2{color:var(--navy);font-size:28px;margin-bottom:8px}
+.intro{color:var(--muted);max-width:680px;margin-bottom:24px}
+.cards{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.card{display:flex;flex-direction:column;background:#fff;border:1px solid var(--line);border-top:4px solid var(--navy);border-radius:8px;padding:16px}
+.card:hover{border-color:var(--orange)}
+.icon{font-size:26px;margin-bottom:8px}
+.card h3{color:var(--navy);font-size:18px;margin-bottom:6px}
+.card p{color:var(--muted);font-size:14px;margin-bottom:14px}
+.card span{margin-top:auto;text-align:center;padding:9px;border-radius:6px;background:var(--navy);color:#fff;font-size:14px;font-weight:600}
+.card:hover span{background:var(--orange);color:var(--navy)}
+
+.about{background:#fff;border-block:1px solid var(--line)}
+.about p{max-width:760px;color:var(--muted);margin-top:12px}
+
+footer{background:var(--navy);color:#d1dce7;font-size:14px}
+.foot{display:grid;grid-template-columns:1fr 1fr;gap:24px;padding-top:36px;padding-bottom:28px}
+.foot>div:first-child{grid-column:1/-1}
+footer h3{color:#fff;margin-bottom:8px;font-size:18px}
+.foot a{display:block;padding:5px 0}
+.foot a:hover{color:var(--orange)}
+.copy{border-top:1px solid #314a66;text-align:center;font-size:12px;padding-top:14px;padding-bottom:14px}
+
+@media(min-width:760px){
+  .tabs .wrap{grid-template-columns:repeat(6,1fr)}
+  .tabs a{font-size:14px}
+  .hero{padding:80px 0}
+  .cards{grid-template-columns:repeat(3,1fr);gap:20px}
+  .card{padding:24px}
+  .foot{grid-template-columns:2fr 1fr 1fr}
+  .foot>div:first-child{grid-column:auto}
 }
-.footer-inner {
-  max-width:1100px;
-  margin:auto;
-  display:flex;
-  justify-content:space-between;
-  flex-wrap:wrap;
-  gap:25px;
-}
-footer h3 { margin-bottom:10px; }
-footer p,footer a { color:#d1dce7;font-size:14px; }
-.footer-links { display:flex;flex-direction:column;gap:8px; }
-.copyright {
-  max-width:1100px;
-  margin:25px auto 0;
-  border-top:1px solid #40566e;
-  padding-top:15px;
-  text-align:center;
-  font-size:12px;
-  color:#cbd5e1;
-}
-@media(max-width:600px) {
-  .nav { flex-direction:column;align-items:flex-start; }
-  nav { gap:10px 14px; }
-  .hero h1 { font-size:27px; }
-}
+.crumb{font-size:14px;color:var(--muted);margin-bottom:20px}
+.crumb a{color:var(--navy);font-weight:600;text-decoration:underline}
+.cards.two{grid-template-columns:repeat(2,1fr)}
+.card h2{font-size:18px}
 </style>
 </head>
-
 <body>
 
 <header>
-<div class="nav">
-  <a href="index.html" class="brand">
+  <a href="index.html" class="brand wrap">
     <img src="1790286657779.png" alt="Bir Baba Mühendis Logo">
-    <span>BİR BABA MÜHENDİS
-      <small>ELEKTRİK • OTOMASYON • MÜHENDİSLİK</small>
-    </span>
+    <span>BİR BABA MÜHENDİS<small>Elektrik, Otomasyon, Mühendislik</small></span>
   </a>
-  <nav>
+</header>
+
+<nav class="tabs" aria-label="Ana menü">
+  <div class="wrap">
     <a href="index.html">Ana Sayfa</a>
-    <a href="hesaplama-araclari.html">Hesaplama Araçları</a>
+    <a href="hesaplama-araclari.html" aria-current="page">Hesaplama Araçları</a>
     <a href="makaleler.html">Teknik Makaleler</a>
     <a href="otomasyon.html">Otomasyon</a>
     <a href="egitim.html">Eğitim</a>
     <a href="faydali-linkler.html">Faydalı Linkler</a>
-  </nav>
-</div>
-</header>
+  </div>
+</nav>
 
-<section class="hero">
-<div class="hero-inner">
-  <h1>Elektrik Mühendisliği Hesaplama Araçları</h1>
-  <p>
-    Elektrik tesisleri ve mühendislik uygulamalarında
-    kullanılabilecek dijital hesaplama araçları.
-  </p>
+<main>
+<div class="hero">
+  <div class="wrap">
+    <h1>Elektrik Mühendisliği Hesaplama Araçları</h1>
+    <p>Elektrik tesisleri ve mühendislik uygulamalarında kullanılabilecek dijital hesaplama araçları.</p>
+  </div>
 </div>
+<section class="wrap">
+  <div class="crumb"><a href="index.html">Ana Sayfa</a> / Hesaplama Araçları</div>
+  <div class="cards two">
+    <a class="card" href="kabloak%C4%B1mta%C5%9F%C4%B1ma.html"><div class="icon">⚡</div><h2>Kablo Akım Taşıma Kapasitesi Hesaplama</h2><p>İletken malzemesi, kesit, döşeme yöntemi ve düzeltme katsayıları gibi parametrelerle kablo akım taşıma kapasitesini hesaplamaya yönelik araç.</p><span>Hesaplama Aracını Aç</span></a>
+    <a class="card" href="yildirimdan-korunma.html"><div class="icon">🌩️</div><h2>Yıldırımdan Korunma Tasarımı</h2><p>LPS sınıfına ve yapı yüksekliğine göre yuvarlanan küre, koruma açısı ve ağ yöntemi parametrelerini incelemeye yönelik hesaplama aracı.</p><span>Hesaplama Aracını Aç</span></a>
+  </div>
 </section>
-
-<main class="container">
-
-<div class="breadcrumb">
-  <a href="index.html">Ana Sayfa</a> / Hesaplama Araçları
-</div>
-
-<div class="cards">
-
-  <article class="card">
-    <div class="card-icon">⚡</div>
-    <h2>Kablo Akım Taşıma Kapasitesi Hesaplama</h2>
-    <p>
-      İletken malzemesi, kesit, döşeme yöntemi ve düzeltme
-      katsayıları gibi parametrelerle kablo akım taşıma
-      kapasitesini hesaplamaya yönelik araç.
-    </p>
-    <a class="btn" href="kabloak%C4%B1mta%C5%9F%C4%B1ma.html">
-      Hesaplama Aracını Aç →
-    </a>
-  </article>
-
-  <article class="card">
-    <div class="card-icon">🌩️</div>
-    <h2>Yıldırımdan Korunma Tasarımı</h2>
-    <p>
-      LPS sınıfına ve yapı yüksekliğine göre yuvarlanan küre,
-      koruma açısı ve ağ yöntemi parametrelerini incelemeye
-      yönelik hesaplama aracı.
-    </p>
-    <a class="btn" href="yildirimdan-korunma.html">
-      Hesaplama Aracını Aç →
-    </a>
-  </article>
-
-</div>
 </main>
 
 <footer>
-<div class="footer-inner">
-  <div>
-    <h3>BİR BABA MÜHENDİS</h3>
-    <p>Elektrik • Otomasyon • Mühendislik</p>
-    <p>Doğru bilgi, güvenilir hesaplama.</p>
+  <div class="foot wrap">
+    <div>
+      <h3>BİR BABA MÜHENDİS</h3>
+      <p>Elektrik, Otomasyon, Mühendislik</p>
+      <p>Doğru bilgi, güvenilir hesaplama.</p>
+    </div>
+    <div>
+      <h3>Bizi Takip Edin</h3>
+      <a href="https://www.instagram.com/birbaba.muhendis/" target="_blank" rel="noopener">Instagram</a>
+      <a href="https://www.shopier.com/BirBabaMuhendis" target="_blank" rel="noopener">Shopier Mağazamız</a>
+    </div>
+    <div>
+      <h3>Hızlı Erişim</h3>
+      <a href="index.html">Ana Sayfa</a>
+      <a href="hesaplama-araclari.html">Hesaplama Araçları</a>
+    </div>
   </div>
-  <div class="footer-links">
-    <h3>Bizi Takip Edin</h3>
-    <a href="https://www.instagram.com/birbaba.muhendis/" target="_blank" rel="noopener">Instagram</a>
-    <a href="https://www.shopier.com/BirBabaMuhendis" target="_blank" rel="noopener">Shopier Mağazamız</a>
-  </div>
-  <div class="footer-links">
-    <h3>Hızlı Erişim</h3>
-    <a href="index.html">Ana Sayfa</a>
-    <a href="hesaplama-araclari.html">Hesaplama Araçları</a>
-  </div>
-</div>
-<div class="copyright">© 2026 Bir Baba Mühendis. Tüm hakları saklıdır.</div>
+  <div class="copy">© 2026 Bir Baba Mühendis. Tüm hakları saklıdır.</div>
 </footer>
 
 </body>
